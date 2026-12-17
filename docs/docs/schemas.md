@@ -75,8 +75,10 @@ and misspelled settings, and in applications through
 | `@renamed_to KEY` | Warn and offer to migrate to `KEY` |
 
 Types are `bool`, `int`, `float`, `number`, `string`, `path`, `length`, `time`,
-`mass`, `angle`, `frequency`, `velocity` and `acceleration`, composed with
-`array<T>` and `range<T>`.
+`mass`, `angle`, `frequency`, `velocity`, `acceleration`, `angular_velocity`,
+`force`, `torque`, `rotational_stiffness`, `rotational_damping`,
+`linear_stiffness` and `moment_of_inertia`, composed with `array<T>` and
+`range<T>`.
 
 ## Attaching a schema
 

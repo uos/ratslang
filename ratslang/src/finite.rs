@@ -56,6 +56,12 @@ mod tests {
             format!("{overflowing}deg"),
             format!("{overflowing}m/s"),
             format!("{overflowing}m/s2"),
+            format!("{large}kN"),
+            format!("{large}kNm/rad"),
+            format!("{large}kNms/rad"),
+            format!("{overflowing}rpm"),
+            format!("{overflowing}N/m"),
+            format!("{overflowing}kgm2"),
         ] {
             for prefix in ["", "# @finite true\n", "# @finite false\n"] {
                 let source = format!("{prefix}value = {expression}\n");

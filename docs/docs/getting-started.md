@@ -24,7 +24,7 @@ Add the library to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-ratslang = "0.5.0"
+ratslang = "0.6.0"
 ```
 
 ```rust
@@ -40,7 +40,7 @@ Enable the `serde` feature to read configuration into typed Rust structs:
 
 ```toml
 [dependencies]
-ratslang = { version = "0.5.0", features = ["serde"] }
+ratslang = { version = "0.6.0", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 ```
 

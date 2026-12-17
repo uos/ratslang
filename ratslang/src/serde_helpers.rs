@@ -5,7 +5,9 @@ use ::serde::{Deserialize, Deserializer, Serializer as SerdeSerializer};
 
 /// A uom quantity that preserves its dimension in Ratslang without field adapters.
 ///
-/// Implemented for mass, length, time, angle, frequency, velocity, and acceleration. Use it in optional fields, vectors,
+/// Implemented for mass, length, time, angle, frequency, velocity, acceleration,
+/// angular velocity, force, torque, rotational stiffness, rotational damping,
+/// linear stiffness, and moment of inertia. Use it in optional fields, vectors,
 /// arrays, matrices, and [`Range`] bounds. The inner uom value is accessible via
 /// `.0`, [`Self::into_inner`], or dereferencing.
 ///
@@ -71,6 +73,13 @@ quantity!(crate::Angle, angle);
 quantity!(crate::Frequency, frequency);
 quantity!(crate::Velocity, velocity);
 quantity!(crate::Acceleration, acceleration);
+quantity!(crate::AngularVelocity, angular_velocity);
+quantity!(crate::Force, force);
+quantity!(crate::Torque, torque);
+quantity!(crate::RotationalStiffness, rotational_stiffness);
+quantity!(crate::RotationalDamping, rotational_damping);
+quantity!(crate::LinearStiffness, linear_stiffness);
+quantity!(crate::MomentOfInertia, moment_of_inertia);
 
 /// ASCII case-insensitive matching for derived unit enums, including `rename`/`alias`.
 /// Serialization retains Serde's declared canonical spelling.

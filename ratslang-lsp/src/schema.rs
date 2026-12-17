@@ -37,6 +37,15 @@ pub fn value_type(value: &Rhs) -> String {
         Rhs::Val(Val::UnitedVal(UnitVal::FrequencyVal(_))) => "frequency".into(),
         Rhs::Val(Val::UnitedVal(UnitVal::VelocityVal(_))) => "velocity".into(),
         Rhs::Val(Val::UnitedVal(UnitVal::AccelerationVal(_))) => "acceleration".into(),
+        Rhs::Val(Val::UnitedVal(UnitVal::AngularVelocityVal(_))) => "angular_velocity".into(),
+        Rhs::Val(Val::UnitedVal(UnitVal::ForceVal(_))) => "force".into(),
+        Rhs::Val(Val::UnitedVal(UnitVal::TorqueVal(_))) => "torque".into(),
+        Rhs::Val(Val::UnitedVal(UnitVal::RotationalStiffnessVal(_))) => {
+            "rotational_stiffness".into()
+        }
+        Rhs::Val(Val::UnitedVal(UnitVal::RotationalDampingVal(_))) => "rotational_damping".into(),
+        Rhs::Val(Val::UnitedVal(UnitVal::LinearStiffnessVal(_))) => "linear_stiffness".into(),
+        Rhs::Val(Val::UnitedVal(UnitVal::MomentOfInertiaVal(_))) => "moment_of_inertia".into(),
         Rhs::Val(Val::UnitedVal(UnitVal::TimeVal(_))) => "time".into(),
         Rhs::Path(_) => "path".into(),
         Rhs::Array(values) => format!(
@@ -68,6 +77,15 @@ pub fn inferred_type(value: &Rhs) -> Option<ValueType> {
         Rhs::Val(Val::UnitedVal(UnitVal::FrequencyVal(_))) => ValueType::Frequency,
         Rhs::Val(Val::UnitedVal(UnitVal::VelocityVal(_))) => ValueType::Velocity,
         Rhs::Val(Val::UnitedVal(UnitVal::AccelerationVal(_))) => ValueType::Acceleration,
+        Rhs::Val(Val::UnitedVal(UnitVal::AngularVelocityVal(_))) => ValueType::AngularVelocity,
+        Rhs::Val(Val::UnitedVal(UnitVal::ForceVal(_))) => ValueType::Force,
+        Rhs::Val(Val::UnitedVal(UnitVal::TorqueVal(_))) => ValueType::Torque,
+        Rhs::Val(Val::UnitedVal(UnitVal::RotationalStiffnessVal(_))) => {
+            ValueType::RotationalStiffness
+        }
+        Rhs::Val(Val::UnitedVal(UnitVal::RotationalDampingVal(_))) => ValueType::RotationalDamping,
+        Rhs::Val(Val::UnitedVal(UnitVal::LinearStiffnessVal(_))) => ValueType::LinearStiffness,
+        Rhs::Val(Val::UnitedVal(UnitVal::MomentOfInertiaVal(_))) => ValueType::MomentOfInertia,
         Rhs::Val(Val::UnitedVal(UnitVal::TimeVal(_))) => ValueType::Time,
         Rhs::Path(_) => ValueType::Path,
         Rhs::Array(values) => ValueType::Array(Box::new(inferred_type(values.first()?)?)),

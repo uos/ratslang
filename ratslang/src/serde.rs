@@ -65,7 +65,7 @@
 //! struct with `start`/`end` fields. This explicit adapter preserves `a..b`,
 //! `a..`, `..b`, and `..` without mistaking ordinary structs for ranges.
 
-use crate::{Length, NumVal, Rhs, Root, Statement, Time, UnitVal, Val, Var, meter, second};
+use crate::{Length, NumVal, Rhs, Root, Statement, Time, UnitVal, Val, Var};
 use ::serde::{
     Serialize,
     de::{self, DeserializeOwned, IntoDeserializer, Visitor},
@@ -80,6 +80,13 @@ const ANGLE: &str = "$ratslang::Angle";
 const FREQUENCY: &str = "$ratslang::Frequency";
 const VELOCITY: &str = "$ratslang::Velocity";
 const ACCELERATION: &str = "$ratslang::Acceleration";
+const ANGULAR_VELOCITY: &str = "$ratslang::AngularVelocity";
+const FORCE: &str = "$ratslang::Force";
+const TORQUE: &str = "$ratslang::Torque";
+const ROTATIONAL_STIFFNESS: &str = "$ratslang::RotationalStiffness";
+const ROTATIONAL_DAMPING: &str = "$ratslang::RotationalDamping";
+const LINEAR_STIFFNESS: &str = "$ratslang::LinearStiffness";
+const MOMENT_OF_INERTIA: &str = "$ratslang::MomentOfInertia";
 
 const RANGE: &str = "$ratslang::Range";
 const RAW: &str = "$ratslang::Value";
@@ -576,28 +583,13 @@ impl ser::Serializer for Serializer {
             parse_expression(&source).map(Value::Rhs)
         } else if name == RANGE {
             range::into_range(value).map(Value::Rhs)
-        } else if matches!(
-            name,
-            MASS | LENGTH | TIME | ANGLE | FREQUENCY | VELOCITY | ACCELERATION
-        ) {
+        } else if let Some(unit) = marker_unit(name) {
             let Value::Rhs(Rhs::Val(Val::NumVal(NumVal::Floating(f)))) = value else {
                 return Err(error("quantity must contain an f64"));
             };
-            let quantity = match name {
-                MASS => UnitVal::MassVal(crate::Mass::new::<crate::kilogram>(f)),
-                LENGTH => UnitVal::from_length(Length::new::<meter>(f)),
-                TIME => UnitVal::from_time(Time::new::<second>(f)),
-                ANGLE => UnitVal::AngleVal(crate::Angle::new::<crate::radian>(f)),
-                FREQUENCY => UnitVal::FrequencyVal(crate::Frequency::new::<crate::hertz>(f)),
-                VELOCITY => {
-                    UnitVal::VelocityVal(crate::Velocity::new::<crate::meter_per_second>(f))
-                }
-                ACCELERATION => UnitVal::AccelerationVal(crate::Acceleration::new::<
-                    crate::meter_per_second_squared,
-                >(f)),
-                _ => unreachable!(),
-            };
-            Ok(Value::literal(Val::UnitedVal(quantity)))
+            Ok(Value::literal(Val::UnitedVal(UnitVal::from_si_value(
+                unit, f,
+            ))))
         } else {
             Ok(value)
         }
@@ -861,10 +853,7 @@ impl<'de> de::Deserializer<'de> for Value {
                 _ => Err(error("expected a native ratslang range")),
             };
         }
-        if matches!(
-            name,
-            MASS | LENGTH | TIME | ANGLE | FREQUENCY | VELOCITY | ACCELERATION
-        ) {
+        if marker_unit(name).is_some() {
             match self_value {
                 Self::Rhs(Rhs::Val(Val::UnitedVal(quantity)))
                     if quantity_marker(quantity.unit()) == name =>
@@ -957,19 +946,46 @@ fn quantity_marker(unit: crate::Unit) -> &'static str {
         crate::Unit::Frequency => FREQUENCY,
         crate::Unit::Velocity => VELOCITY,
         crate::Unit::Acceleration => ACCELERATION,
+        crate::Unit::AngularVelocity => ANGULAR_VELOCITY,
+        crate::Unit::Force => FORCE,
+        crate::Unit::Torque => TORQUE,
+        crate::Unit::RotationalStiffness => ROTATIONAL_STIFFNESS,
+        crate::Unit::RotationalDamping => ROTATIONAL_DAMPING,
+        crate::Unit::LinearStiffness => LINEAR_STIFFNESS,
+        crate::Unit::MomentOfInertia => MOMENT_OF_INERTIA,
     }
 }
+fn marker_unit(name: &str) -> Option<crate::Unit> {
+    use crate::Unit::*;
+    Some(match name {
+        MASS => Mass,
+        LENGTH => Length,
+        TIME => Time,
+        ANGLE => Angle,
+        FREQUENCY => Frequency,
+        VELOCITY => Velocity,
+        ACCELERATION => Acceleration,
+        ANGULAR_VELOCITY => AngularVelocity,
+        FORCE => Force,
+        TORQUE => Torque,
+        ROTATIONAL_STIFFNESS => RotationalStiffness,
+        ROTATIONAL_DAMPING => RotationalDamping,
+        LINEAR_STIFFNESS => LinearStiffness,
+        MOMENT_OF_INERTIA => MomentOfInertia,
+        _ => return None,
+    })
+}
 macro_rules! quantity_adapter {
-    ($module:ident, $ty:ident, $unit:ident, $marker:ident) => {
+    ($module:ident, $ty:ident, $marker:ident) => {
         /// Serde field adapter for a typed uom quantity in native ratslang syntax.
         pub mod $module {
             use super::*;
-            use crate::{$ty, $unit};
+            use crate::{SiQuantity, $ty};
             pub fn serialize<S: ser::Serializer>(
                 value: &$ty,
                 serializer: S,
             ) -> std::result::Result<S::Ok, S::Error> {
-                serializer.serialize_newtype_struct($marker, &value.get::<$unit>())
+                serializer.serialize_newtype_struct($marker, &value.si_value())
             }
             pub fn deserialize<'de, D: de::Deserializer<'de>>(
                 deserializer: D,
@@ -988,7 +1004,7 @@ macro_rules! quantity_adapter {
                         if !value.is_finite() {
                             return Err(de::Error::custom("quantity must be finite"));
                         }
-                        Ok($ty::new::<$unit>(value))
+                        Ok($ty::from_si_value(value))
                     }
                 }
                 deserializer.deserialize_newtype_struct($marker, QuantityVisitor)
@@ -996,18 +1012,24 @@ macro_rules! quantity_adapter {
         }
     };
 }
-quantity_adapter!(mass, Mass, kilogram, MASS);
-quantity_adapter!(length, Length, meter, LENGTH);
-quantity_adapter!(time, Time, second, TIME);
-quantity_adapter!(angle, Angle, radian, ANGLE);
-quantity_adapter!(frequency, Frequency, hertz, FREQUENCY);
-quantity_adapter!(velocity, Velocity, meter_per_second, VELOCITY);
+quantity_adapter!(mass, Mass, MASS);
+quantity_adapter!(length, Length, LENGTH);
+quantity_adapter!(time, Time, TIME);
+quantity_adapter!(angle, Angle, ANGLE);
+quantity_adapter!(frequency, Frequency, FREQUENCY);
+quantity_adapter!(velocity, Velocity, VELOCITY);
+quantity_adapter!(acceleration, Acceleration, ACCELERATION);
+quantity_adapter!(angular_velocity, AngularVelocity, ANGULAR_VELOCITY);
+quantity_adapter!(force, Force, FORCE);
+quantity_adapter!(torque, Torque, TORQUE);
 quantity_adapter!(
-    acceleration,
-    Acceleration,
-    meter_per_second_squared,
-    ACCELERATION
+    rotational_stiffness,
+    RotationalStiffness,
+    ROTATIONAL_STIFFNESS
 );
+quantity_adapter!(rotational_damping, RotationalDamping, ROTATIONAL_DAMPING);
+quantity_adapter!(linear_stiffness, LinearStiffness, LINEAR_STIFFNESS);
+quantity_adapter!(moment_of_inertia, MomentOfInertia, MOMENT_OF_INERTIA);
 
 #[cfg(test)]
 #[path = "serde_tests.rs"]

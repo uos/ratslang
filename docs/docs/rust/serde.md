@@ -71,7 +71,9 @@ configuration is sufficient. Use `ConfigReader` for typed namespace access.
 
 Use `Quantity<T>` for quantities inside containers, or a field adapter for a
 direct `uom` field. The adapters are `length`, `time`, `mass`, `angle`, `frequency`,
-`velocity`, and `acceleration` in `ratslang::serde`. They support serialization
+`velocity`, `acceleration`, `angular_velocity`, `force`, `torque`,
+`rotational_stiffness`, `rotational_damping`, `linear_stiffness`, and
+`moment_of_inertia` in `ratslang::serde`. They support serialization
 and deserialization. `Range<Quantity<T>>` retains optional endpoints.
 
 Serialization chooses readable units. Dimension mismatches and non-finite values

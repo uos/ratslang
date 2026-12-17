@@ -1,5 +1,5 @@
 use super::*;
-use crate::{Length, Time, micrometer, millisecond};
+use crate::{Length, Time, meter, micrometer, millisecond, second};
 use ::serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
@@ -808,4 +808,52 @@ fn mass_serde_wrappers_direct_fields_collections_and_ranges_roundtrip() {
     use ::serde::Deserialize;
     let invalid = Value::Rhs(Rhs::Val(Val::NumVal(NumVal::Floating(f64::INFINITY))));
     assert!(f64::deserialize(invalid).is_err());
+}
+
+#[test]
+fn mechanical_quantities_roundtrip_and_keep_equal_dimensions_apart() {
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    struct Joint {
+        speed: Quantity<crate::AngularVelocity>,
+        #[serde(with = "force")]
+        thrust: crate::Force,
+        torque_limit: Quantity<crate::Torque>,
+        #[serde(with = "rotational_stiffness")]
+        stiffness: crate::RotationalStiffness,
+        damping: Quantity<crate::RotationalDamping>,
+        springs: Vec<Quantity<crate::LinearStiffness>>,
+        inertia: [Quantity<crate::MomentOfInertia>; 3],
+        torque_range: Range<Quantity<crate::Torque>>,
+    }
+    let source = "speed = 60rpm\nthrust = 1.5kN\ntorque_limit = 2N*m\n\
+        stiffness = 12Nm/rad\ndamping = 0.2Nms/rad\nsprings = [800N/m, 2N/mm]\n\
+        inertia = [0.01kgm2, 0.02kg*m^2, 3kgm^2]\ntorque_range = 100mNm..2kNm\n";
+    let joint: Joint = from_str(source).unwrap();
+    assert!((joint.speed.get::<crate::revolution_per_minute>() - 60.).abs() < 1e-9);
+    assert_eq!(joint.thrust.get::<crate::newton>(), 1500.);
+    assert_eq!(joint.torque_limit.get::<crate::newton_meter>(), 2.);
+    assert_eq!(joint.stiffness.value, 12.);
+    assert_eq!(crate::SiQuantity::si_value(&joint.damping.0), 0.2);
+    assert_eq!(joint.springs[1].value, 2000.);
+    assert_eq!(joint.inertia[2].get::<crate::kilogram_square_meter>(), 3.);
+    let written = to_string(&joint).unwrap();
+    assert!(written.contains("torque_limit = 2Nm\n"), "{written}");
+    assert!(written.contains("stiffness = 12Nm/rad\n"), "{written}");
+    assert!(written.contains("damping = 200mNms/rad\n"), "{written}");
+    assert!(written.contains("springs = [800N/m, 2kN/m]\n"), "{written}");
+    assert_eq!(from_str::<Joint>(&written).unwrap(), joint);
+    for (from, to) in [
+        ("60rpm", "60Hz"),
+        ("1.5kN", "1.5kNm"),
+        ("2N*m", "2Nm/rad"),
+        ("12Nm/rad", "12Nm"),
+        ("0.2Nms/rad", "0.2Nm/rad"),
+        ("800N/m", "800N"),
+        ("0.01kgm2", "0.01kg"),
+        ("100mNm..2kNm", "100mNm..2kNm/rad"),
+    ] {
+        let invalid = source.replace(from, to);
+        assert_ne!(invalid, source);
+        assert!(from_str::<Joint>(&invalid).is_err(), "{invalid}");
+    }
 }

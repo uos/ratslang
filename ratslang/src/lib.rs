@@ -269,8 +269,15 @@ use chumsky::{
 };
 
 // Re-export uom types for users
+pub use physical::{
+    LinearStiffness, LinearStiffnessKind, RotationalDamping, RotationalDampingKind,
+    RotationalStiffness, RotationalStiffnessKind, SiQuantity,
+};
 pub use uom;
-pub use uom::si::f64::{Acceleration, Angle, Frequency, Length, Mass, Time, Velocity};
+pub use uom::si::f64::{
+    Acceleration, Angle, AngularVelocity, Force, Frequency, Length, Mass, MomentOfInertia, Time,
+    Torque, Velocity,
+};
 pub use uom::si::length::{
     angstrom, astronomical_unit, attometer, bohr_radius, centimeter, chain, decameter, decimeter,
     exameter, fathom, femtometer, fermi, foot, gigameter, hectometer, inch, kilometer, light_year,
@@ -288,7 +295,13 @@ pub use uom::si::time::{
 pub use uom::si::{
     acceleration::meter_per_second_squared,
     angle::{degree, radian},
+    angular_velocity::{
+        degree_per_second, radian_per_second, revolution_per_minute, revolution_per_second,
+    },
+    force::{kilonewton, millinewton, newton},
     frequency::hertz,
+    moment_of_inertia::kilogram_square_meter,
+    torque::newton_meter,
     velocity::meter_per_second,
 };
 
@@ -483,7 +496,7 @@ enum Token<'a> {
     #[regex(r"[+-]?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?(?:shakes?|years?|minutes?|hours?|days?|seconds?_sidereal|days?_sidereal|hours?_sidereal|years?_sidereal|years?_tropical|ys|zs|as|fs|ps|ns|us|µs|ms|cs|ds|s|das|hs|ks|Ms|Gs|Ts|Ps|Es|Zs|Ys|min|h|d|a)", parse_time_prefixed, priority = 3)]
     Time(Time),
 
-    #[regex(r"[+-]?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?(?:milligrams?|micrograms?|nanograms?|kilograms?|grams?|tonnes?|metric_ton|pounds?|ounces?|lb|oz|yg|zg|ag|fg|pg|ng|ug|µg|μg|mg|cg|dg|dag|hg|kg|Mg|Gg|Tg|Pg|Eg|Zg|Yg|g|t|deg|rad|mrad|urad|µrad|mHz|Hz|kHz|MHz|GHz|m/s2|m/s\^2|cm/s2|cm/s\^2|mm/s2|mm/s\^2|m/s|cm/s|mm/s|km/h)", physical::parse, priority = 4)]
+    #[regex(r"[+-]?(?:\d+\.\d+|\d+)(?:[eE][+-]?\d+)?(?:milligrams?|micrograms?|nanograms?|kilograms?|grams?|tonnes?|metric_ton|pounds?|ounces?|lb|oz|yg|zg|ag|fg|pg|ng|ug|µg|μg|mg|cg|dg|dag|hg|kg|Mg|Gg|Tg|Pg|Eg|Zg|Yg|g|t|deg|rad|mrad|urad|µrad|mHz|Hz|kHz|MHz|GHz|m/s2|m/s\^2|cm/s2|cm/s\^2|mm/s2|mm/s\^2|m/s|cm/s|mm/s|km/h|rad/s|deg/s|rpm|rev/s|[mk]?N(?:m(?:/rad|s/rad)?|\*m(?:/rad|\*s/rad)?)?|N/mm|k?N/m|kg\*?m(?:2|\^2))", physical::parse, priority = 4)]
     Physical(UnitVal),
 
     #[regex(r"[+-]?(?:\d+\.\d+(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+)", |lex| lex.slice().parse().ok())]
@@ -587,6 +600,20 @@ pub enum Unit {
     Frequency,
     Velocity,
     Acceleration,
+    /// Angular velocity (`rad/s`, `deg/s`, `rpm`, `rev/s`).
+    AngularVelocity,
+    /// Force (`mN`, `N`, `kN`).
+    Force,
+    /// Torque (`mNm`, `Nm`, `kNm`). Distinct from [`Unit::RotationalStiffness`].
+    Torque,
+    /// Rotational stiffness (`Nm/rad`). Distinct from [`Unit::Torque`].
+    RotationalStiffness,
+    /// Rotational damping (`Nms/rad`).
+    RotationalDamping,
+    /// Linear stiffness (`N/m`, `kN/m`, `N/mm`).
+    LinearStiffness,
+    /// Moment of inertia (`kgm2`).
+    MomentOfInertia,
     /// Time unit (stored internally using uom's Time type in seconds)
     Time,
     /// Length/distance unit (stored internally using uom's Length type in meters)
@@ -604,6 +631,13 @@ pub enum UnitVal {
     FrequencyVal(Frequency),
     VelocityVal(Velocity),
     AccelerationVal(Acceleration),
+    AngularVelocityVal(AngularVelocity),
+    ForceVal(Force),
+    TorqueVal(Torque),
+    RotationalStiffnessVal(RotationalStiffness),
+    RotationalDampingVal(RotationalDamping),
+    LinearStiffnessVal(LinearStiffness),
+    MomentOfInertiaVal(MomentOfInertia),
     /// A length/distance value stored as uom::si::f64::Length
     LengthVal(Length),
     /// A time/duration value stored as uom::si::f64::Time  
@@ -631,6 +665,13 @@ impl UnitVal {
             Self::FrequencyVal(_) => Unit::Frequency,
             Self::VelocityVal(_) => Unit::Velocity,
             Self::AccelerationVal(_) => Unit::Acceleration,
+            Self::AngularVelocityVal(_) => Unit::AngularVelocity,
+            Self::ForceVal(_) => Unit::Force,
+            Self::TorqueVal(_) => Unit::Torque,
+            Self::RotationalStiffnessVal(_) => Unit::RotationalStiffness,
+            Self::RotationalDampingVal(_) => Unit::RotationalDamping,
+            Self::LinearStiffnessVal(_) => Unit::LinearStiffness,
+            Self::MomentOfInertiaVal(_) => Unit::MomentOfInertia,
         }
     }
 
@@ -1398,39 +1439,35 @@ where
             })
         };
 
-        let bounded_range = val
-            .then_ignore(just(Token::OpRange))
-            .then(val)
-            .try_map(|(from, to), span| {
-                if let (Val::NumVal(from_n), Val::NumVal(to_n)) = (&from, &to) {
-                    if std::mem::discriminant(from_n) != std::mem::discriminant(to_n) {
-                        return Err(Rich::custom(
-                            span,
-                            "Cannot create a range between an integer and a float.",
-                        ));
+        let bounded_range =
+            val.then_ignore(just(Token::OpRange))
+                .then(val)
+                .try_map(|(from, to), span| {
+                    if let (Val::NumVal(from_n), Val::NumVal(to_n)) = (&from, &to) {
+                        if std::mem::discriminant(from_n) != std::mem::discriminant(to_n) {
+                            return Err(Rich::custom(
+                                span,
+                                "Cannot create a range between an integer and a float.",
+                            ));
+                        }
                     }
-                }
-                Ok(Rhs::Range {
-                    from: Some(from),
-                    to: Some(to),
-                })
+                    Ok(Rhs::Range {
+                        from: Some(from),
+                        to: Some(to),
+                    })
+                });
+
+        let lower_bounded_range = val
+            .then_ignore(just(Token::OpRange))
+            .map(|from| Rhs::Range {
+                from: Some(from),
+                to: None,
             });
 
-        let lower_bounded_range =
-            val
-                .then_ignore(just(Token::OpRange))
-                .map(|from| Rhs::Range {
-                    from: Some(from),
-                    to: None,
-                });
-
-        let upper_bounded_range =
-            just(Token::OpRange)
-                .ignore_then(val)
-                .map(|to| Rhs::Range {
-                    from: None,
-                    to: Some(to),
-                });
+        let upper_bounded_range = just(Token::OpRange).ignore_then(val).map(|to| Rhs::Range {
+            from: None,
+            to: Some(to),
+        });
 
         let empty_range = just(Token::OpRange).to(Rhs::EmptyRange);
 
@@ -2274,8 +2311,8 @@ fn parse_annotations(source_text: &str) -> HashMap<String, Vec<(usize, usize)>> 
                     }
 
                     // Detect if this annotation is directly before a namespace block
-                    let first_nonempty = (line_idx + 1..lines.len())
-                        .find(|&k| !lines[k].trim().is_empty());
+                    let first_nonempty =
+                        (line_idx + 1..lines.len()).find(|&k| !lines[k].trim().is_empty());
 
                     let mut handled_block = false;
                     if let Some(first) = first_nonempty {

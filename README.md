@@ -22,7 +22,7 @@ LSP.
 
 ```toml
 [dependencies]
-ratslang = "0.5.0"
+ratslang = "0.6.0"
 ```
 
 ```rust
@@ -39,7 +39,7 @@ defaults. The core compiler requires Rust 1.85.1 or newer. The LSP requires Rust
 | Guide | Covers |
 | --- | --- |
 | [Language](https://ratslang.steado.tech/docs/language/values/) | Values, assignments, arrays, ranges, and references |
-| [Units](https://ratslang.steado.tech/docs/language/units/) | Time, length, mass, angle, frequency, velocity, and acceleration |
+| [Units](https://ratslang.steado.tech/docs/language/units/) | Time, length, mass, angle, frequency, velocity, acceleration, and mechanical quantities such as torque and stiffness |
 | [Schemas](https://ratslang.steado.tech/docs/schemas/) | Enums, bounds, required settings, and deprecations |
 | [Serde](https://ratslang.steado.tech/docs/rust/serde/) | Derived Rust config types and typed uom quantities |
 | [Editing](https://ratslang.steado.tech/docs/rust/document-editing/) | Preserve comments, includes, and original source |

@@ -71,6 +71,42 @@
     "quantities": {
       "patterns": [
         {
+          "name": "constant.numeric.quantity.rotational-stiffness",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:[mk]?Nm/rad|[mk]?N\\*m/rad)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.rotational-damping",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:[mk]?Nms/rad|[mk]?N\\*m\\*s/rad)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.linear-stiffness",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:N/mm|k?N/m)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.torque",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:[mk]?Nm|[mk]?N\\*m)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.force",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:[mk]?N)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.moment-of-inertia",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:kg\\*?m\\^?2)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.angular-velocity",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:rad/s|deg/s|rpm|rev/s)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.acceleration",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:m/s2|m/s\\^2|cm/s2|cm/s\\^2|mm/s2|mm/s\\^2)(?![\\wµμÅ])"
+        },
+        {
+          "name": "constant.numeric.quantity.velocity",
+          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:m/s|cm/s|mm/s|km/h)(?![\\wµμÅ])"
+        },
+        {
           "name": "constant.numeric.quantity.time",
           "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:shakes?|years?|minutes?|hours?|days?|seconds?_sidereal|days?_sidereal|hours?_sidereal|years?_sidereal|years?_tropical|ys|zs|as|fs|ps|ns|us|µs|ms|cs|ds|s|das|hs|ks|Ms|Gs|Ts|Ps|Es|Zs|Ys|min|h|d|a)(?![\\wµμÅ])"
         },
@@ -89,14 +125,6 @@
         {
           "name": "constant.numeric.quantity.frequency",
           "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:mHz|Hz|kHz|MHz|GHz)(?![\\wµμÅ])"
-        },
-        {
-          "name": "constant.numeric.quantity.velocity",
-          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:m/s|cm/s|mm/s|km/h)(?![\\wµμÅ])"
-        },
-        {
-          "name": "constant.numeric.quantity.acceleration",
-          "match": "(?<![\\w.])[+-]?(?:\\d+\\.\\d+|\\d+)(?:[eE][+-]?\\d+)?(?:m/s2|m/s\\^2|cm/s2|cm/s\\^2|mm/s2|mm/s\\^2)(?![\\wµμÅ])"
         }
       ]
     },

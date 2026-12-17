@@ -177,6 +177,26 @@ fn write_rhs(value: &Rhs, out: &mut String) -> Result<()> {
     Ok(())
 }
 
+/// The SI spelling of a dimension, used for zero and for values no scale can print.
+fn si_unit(dimension: Unit) -> &'static str {
+    match dimension {
+        Unit::Mass => "kg",
+        Unit::Length => "m",
+        Unit::Time => "s",
+        Unit::Angle => "rad",
+        Unit::Frequency => "Hz",
+        Unit::Velocity => "m/s",
+        Unit::Acceleration => "m/s2",
+        Unit::AngularVelocity => "rad/s",
+        Unit::Force => "N",
+        Unit::Torque => "Nm",
+        Unit::RotationalStiffness => "Nm/rad",
+        Unit::RotationalDamping => "Nms/rad",
+        Unit::LinearStiffness => "N/m",
+        Unit::MomentOfInertia => "kgm2",
+    }
+}
+
 fn readable_unit(dimension: Unit, value: f64) -> (f64, &'static str) {
     const LENGTH_UNITS: &[(f64, &str)] = &[
         (1e-24, "ym"),
@@ -253,20 +273,16 @@ fn readable_unit(dimension: Unit, value: f64) -> (f64, &'static str) {
         ],
         Unit::Velocity => &[(1e-3, "mm/s"), (1e-2, "cm/s"), (1., "m/s")],
         Unit::Acceleration => &[(1e-3, "mm/s2"), (1e-2, "cm/s2"), (1., "m/s2")],
+        Unit::AngularVelocity => &[(1., "rad/s")],
+        Unit::Force => &[(1e-3, "mN"), (1., "N"), (1e3, "kN")],
+        Unit::Torque => &[(1e-3, "mNm"), (1., "Nm"), (1e3, "kNm")],
+        Unit::RotationalStiffness => &[(1e-3, "mNm/rad"), (1., "Nm/rad"), (1e3, "kNm/rad")],
+        Unit::RotationalDamping => &[(1e-3, "mNms/rad"), (1., "Nms/rad"), (1e3, "kNms/rad")],
+        Unit::LinearStiffness => &[(1., "N/m"), (1e3, "kN/m")],
+        Unit::MomentOfInertia => &[(1., "kgm2")],
     };
     if value == 0. {
-        return (
-            value,
-            match dimension {
-                Unit::Mass => "kg",
-                Unit::Length => "m",
-                Unit::Time => "s",
-                Unit::Angle => "rad",
-                Unit::Frequency => "Hz",
-                Unit::Velocity => "m/s",
-                Unit::Acceleration => "m/s2",
-            },
-        );
+        return (value, si_unit(dimension));
     }
     let &(scale, unit) = units
         .iter()
@@ -284,18 +300,7 @@ fn readable_unit(dimension: Unit, value: f64) -> (f64, &'static str) {
         }
     }
     if !(scaled * scale).is_finite() {
-        return (
-            value,
-            match dimension {
-                Unit::Mass => "kg",
-                Unit::Length => "m",
-                Unit::Time => "s",
-                Unit::Angle => "rad",
-                Unit::Frequency => "Hz",
-                Unit::Velocity => "m/s",
-                Unit::Acceleration => "m/s2",
-            },
-        );
+        return (value, si_unit(dimension));
     }
     (scaled, unit)
 }

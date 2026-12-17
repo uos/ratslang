@@ -57,6 +57,13 @@ pub enum ValueType {
     Frequency,
     Velocity,
     Acceleration,
+    AngularVelocity,
+    Force,
+    Torque,
+    RotationalStiffness,
+    RotationalDamping,
+    LinearStiffness,
+    MomentOfInertia,
     Array(Box<ValueType>),
     Range(Box<ValueType>),
 }
@@ -79,6 +86,13 @@ impl std::fmt::Display for ValueType {
                 Self::Frequency => "frequency",
                 Self::Velocity => "velocity",
                 Self::Acceleration => "acceleration",
+                Self::AngularVelocity => "angular_velocity",
+                Self::Force => "force",
+                Self::Torque => "torque",
+                Self::RotationalStiffness => "rotational_stiffness",
+                Self::RotationalDamping => "rotational_damping",
+                Self::LinearStiffness => "linear_stiffness",
+                Self::MomentOfInertia => "moment_of_inertia",
                 _ => unreachable!(),
             }),
         }
@@ -112,6 +126,13 @@ impl ValueType {
             "frequency" => Self::Frequency,
             "velocity" => Self::Velocity,
             "acceleration" => Self::Acceleration,
+            "angular_velocity" => Self::AngularVelocity,
+            "force" => Self::Force,
+            "torque" => Self::Torque,
+            "rotational_stiffness" => Self::RotationalStiffness,
+            "rotational_damping" => Self::RotationalDamping,
+            "linear_stiffness" => Self::LinearStiffness,
+            "moment_of_inertia" => Self::MomentOfInertia,
             "time" => Self::Time,
             _ => bail!("unknown @type {source:?}"),
         })
@@ -130,6 +151,25 @@ impl ValueType {
             (Self::Frequency, Rhs::Val(Val::UnitedVal(UnitVal::FrequencyVal(_)))) => true,
             (Self::Velocity, Rhs::Val(Val::UnitedVal(UnitVal::VelocityVal(_)))) => true,
             (Self::Acceleration, Rhs::Val(Val::UnitedVal(UnitVal::AccelerationVal(_)))) => true,
+            (Self::AngularVelocity, Rhs::Val(Val::UnitedVal(UnitVal::AngularVelocityVal(_)))) => {
+                true
+            }
+            (Self::Force, Rhs::Val(Val::UnitedVal(UnitVal::ForceVal(_)))) => true,
+            (Self::Torque, Rhs::Val(Val::UnitedVal(UnitVal::TorqueVal(_)))) => true,
+            (
+                Self::RotationalStiffness,
+                Rhs::Val(Val::UnitedVal(UnitVal::RotationalStiffnessVal(_))),
+            ) => true,
+            (
+                Self::RotationalDamping,
+                Rhs::Val(Val::UnitedVal(UnitVal::RotationalDampingVal(_))),
+            ) => true,
+            (Self::LinearStiffness, Rhs::Val(Val::UnitedVal(UnitVal::LinearStiffnessVal(_)))) => {
+                true
+            }
+            (Self::MomentOfInertia, Rhs::Val(Val::UnitedVal(UnitVal::MomentOfInertiaVal(_)))) => {
+                true
+            }
             (Self::Time, Rhs::Val(Val::UnitedVal(UnitVal::TimeVal(_)))) => true,
             (Self::Array(inner), Rhs::Array(values)) => values.iter().all(|v| inner.accepts(v)),
             (Self::Range(inner), Rhs::Range { from, to }) => from
@@ -159,6 +199,13 @@ impl ValueType {
                 | Self::Frequency
                 | Self::Velocity
                 | Self::Acceleration
+                | Self::AngularVelocity
+                | Self::Force
+                | Self::Torque
+                | Self::RotationalStiffness
+                | Self::RotationalDamping
+                | Self::LinearStiffness
+                | Self::MomentOfInertia
         )
     }
 }

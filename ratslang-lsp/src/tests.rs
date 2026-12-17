@@ -570,6 +570,11 @@ fn physical_constraints_and_reference_provenance_reach_hover() {
         "# @type angle\n# @max 180deg\nangle = 90deg\n# @type velocity\nspeed = 1m/s\n",
     );
     assert!(analyze(&doc("angle = 200deg\nspeed = 1m/s2\n"), Some(&schema)).len() == 2);
+    let schema = Schema::from_ratslang_source(
+        "# @type torque\nlimit = 1Nm\n# @type rotational_stiffness\nspring = 1Nm/rad\n",
+    );
+    assert!(analyze(&doc("limit = 2Nm\nspring = 2N*m/rad\n"), Some(&schema)).is_empty());
+    assert!(analyze(&doc("limit = 2Nm/rad\nspring = 2Nm\n"), Some(&schema)).len() == 2);
     let document = doc("base = 30deg\nangle = base\nbase = 60deg\n");
     let hover = handle_hover(&document, Position::new(1, 3), Some(&schema)).unwrap();
     let HoverContents::Markup(markup) = hover.contents else {

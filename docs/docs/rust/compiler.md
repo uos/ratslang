@@ -7,7 +7,7 @@ Add this to your `Cargo.toml`.
 
 ~~~toml
 [dependencies]
-ratslang = "0.5.0"
+ratslang = "0.6.0"
 ~~~
 
 First, you compile a Ratslang file to get a cleaned Abstract Syntax Tree (AST) with all variables resolved.
